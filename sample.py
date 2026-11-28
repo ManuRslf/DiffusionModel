@@ -14,7 +14,8 @@ def build_sigma_schedule(steps, rho=7, sigma_min=2e-3, sigma_max=80, show=False)
     sigmas = (max_inv_rho + torch.linspace(0, 1, steps) * (min_inv_rho - max_inv_rho)) ** rho
     if show:
         plt.figure(figsize=(11, 9))
-        plt.plot([i for i in range(len(sigmas))], sigmas)
+        plt.plot(range(len(sigmas)), sigmas)
+        plt.yscale('log')
         plt.grid(True)
         plt.show()
     
@@ -33,12 +34,12 @@ def load_model(path, device):
     return model, checkpoints['sigma_data']
     
 @torch.no_grad()
-def sample(model, sigma_data, n_images, steps, device, shape=(32, 32)):
+def sample(model, sigma_data, n_images, steps, device, num_channels=1, shape=(32, 32)):
     # schedule on the same device as the images
     sigmas = build_sigma_schedule(steps).to(device)
 
     # start from pure noise, created once before the loop
-    x = torch.randn(n_images, 1, shape[0], shape[1], device=device) * sigmas[0]
+    x = torch.randn(n_images, num_channels, shape[0], shape[1], device=device) * sigmas[0]
 
     for i in range(len(sigmas)):
         # denoise wants sigma as [B, 1, 1, 1]
@@ -91,4 +92,4 @@ def main():
     
 if __name__ == '__main__':
     main()
-    build_sigma_schedule(50, show=True)
+    #build_sigma_schedule(50, show=True)
