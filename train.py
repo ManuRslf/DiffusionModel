@@ -6,8 +6,7 @@ from diffusion_model import Model
 from helpers import sample_sigma, c_in, c_out, c_skip, c_noise
 import statistics
 from pathlib import Path
-
-
+from tqdm import tqdm
 def compute_loss(model, y, sigma_data):
     '''one denoising loss for a batch of clean images y [B C H W]'''
     #draw one sigma per image
@@ -69,7 +68,7 @@ def evaluate(model, loader, sigma_data, device):
 def main():
     BATCH_SIZE = 25
     LR = 1e-3
-    NUM_EPOCH = 100
+    NUM_EPOCH = 10
     NB_CHANNEL = 32
     NUM_BLOCKS = 4
     COND_CHANNEL = 2
@@ -101,7 +100,7 @@ def main():
     # training
     CHECKPOINT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-    for epoch in range(NUM_EPOCH):
+    for epoch in tqdm(range(NUM_EPOCH)):
         train_loss = train_one_epoch(model, dl.train, optimizer, sigma_data, device)
         valid_loss = evaluate(model, dl.valid, sigma_data, device)
         print(f'Epoch {epoch + 1}/{NUM_EPOCH}: train loss = {train_loss:.4f}, valid loss = {valid_loss:.4f}')
