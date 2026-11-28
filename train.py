@@ -66,12 +66,12 @@ def evaluate(model, loader, sigma_data, device):
 
 
 def main():
-    BATCH_SIZE = 25
+    BATCH_SIZE = 128
     LR = 1e-3
     NUM_EPOCH = 10
-    NB_CHANNEL = 32
-    NUM_BLOCKS = 4
-    COND_CHANNEL = 2
+    NB_CHANNEL = 64
+    NUM_BLOCKS = 8
+    COND_CHANNEL = 128
     NUM_WORKERS = 2
     CHECKPOINT_PATH = Path('checkpoints/model.pt')
 

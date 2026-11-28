@@ -25,10 +25,23 @@ def c_noise(sigma):
 
 
 def denoise(model, x, sigma, sigma_data):
-    """D(x, sigma) = c_skip·x + c_out·F(c_in·x, c_noise)"""
+    """D(x, sigma) = c_skip·x + c_out·F(c_in·x, c_noise)
+    sigma must already be of shape [B, 1, 1, 1]"""
     with torch.no_grad():
-        # TODO (step 2): handle sigma's shape here. c_in/c_out/c_skip need [B,1,1,1],
-        # c_noise needs [B], and the Euler loop gives you a 0-D scalar.
-        prediction = model(c_in(sigma, sigma_data) * x, c_noise(sigma))
-        denoised = c_skip(sigma, sigma_data) * x + c_out(sigma, sigma_data) * prediction
+        #first let's check the coefficient shape
+        cin = c_in(sigma, sigma_data)
+        cout = c_out(sigma, sigma_data)
+        cskip = c_skip(sigma, sigma_data)
+        
+        cnoise = c_noise(sigma)
+        
+        #c_in c_out c_skip should be of shape [B 1 1 1]
+        if len(cin.shape) != 4: raise ValueError(f"cin shape {cin.shape} is not [B, 1, 1, 1]")
+        assert cin.shape == cout.shape == cskip.shape
+        # the model wants c_noise as [B]
+        # reshape(-1) always gives 1-D, squeeze() gives 0-D when B = 1
+        cnoise = cnoise.reshape(-1)
+        
+        prediction = model(cin * x, cnoise)
+        denoised = cskip * x + cout * prediction
         return denoised

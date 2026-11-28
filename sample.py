@@ -1,0 +1,66 @@
+import torch
+from PIL import Image
+from torchvision.utils import make_grid
+
+from diffusion_model import Model
+from helpers import denoise
+
+
+def build_sigma_schedule(steps, rho=7, sigma_min=2e-3, sigma_max=80):
+    min_inv_rho = sigma_min ** (1 / rho)
+    max_inv_rho = sigma_max ** (1 / rho)
+    sigmas = (max_inv_rho + torch.linspace(0, 1, steps) * (min_inv_rho - max_inv_rho)) ** rho
+    return sigmas
+
+def load_model(path, device):
+    checkpoints = torch.load(path, map_location=device, weights_only=True)
+    #init an empty model with the same config
+    model = Model(**checkpoints['config'])
+    
+    #load the saved weuight from the previous training
+    model.load_state_dict(checkpoints['model'])
+    model.eval().to(device)
+    
+    #i need sigma data later
+    return model, checkpoints['sigma_data']
+    
+@torch.no_grad()
+def sample(model, sigma_data, n_images, steps, device):
+    # schedule on the same device as the images
+    sigmas = build_sigma_schedule(steps).to(device)
+
+    # start from pure noise, created once before the loop
+    x = torch.randn(n_images, 1, 32, 32, device=device) * sigmas[0]
+
+    for i in range(len(sigmas)):
+        # denoise wants sigma as [B, 1, 1, 1]
+        sigma = sigmas[i].expand(n_images, 1, 1, 1)
+        # next noise level, 0 at the last step
+        sigma_next = sigmas[i + 1] if i < len(sigmas) - 1 else 0
+
+        D = denoise(model, x, sigma, sigma_data)
+        d = (x - D) / sigma
+
+        # Euler step: x keeps its value from one loop to the next
+        x = x + d * (sigma_next - sigma)
+
+    return x
+
+
+def save_grid(x, path, nrow=8):
+    # [-1, 1] -> [0, 1] -> [0, 255], clamp only here for display
+    x = x.clamp(-1, 1).add(1).div(2).mul(255).byte()
+
+    # tile the batch into one image [C, H, W] (gray is copied to 3 channels)
+    grid = make_grid(x, nrow=nrow)
+
+    # PIL wants [H, W, C] as a numpy array on the CPU
+    image = Image.fromarray(grid.permute(1, 2, 0).cpu().numpy())
+    image.save(path)
+    
+def main():
+    device = ... 
+    
+    
+if __name__ == '__main__':
+    main()
