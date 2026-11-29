@@ -62,3 +62,31 @@ class ResidualBlock(nn.Module):
         y = self.conv1(F.relu(self.norm1(x)))
         y = self.conv2(F.relu(self.norm2(y)))
         return x + y
+
+
+class ConditionalBatchNorm2d(nn.Module):
+    '''gamma and beta are computed from cond'''
+    def __init__(self, nb_channels: int, cond_channels: int):
+        super().__init__()
+        self.nb_channels = nb_channels
+        self.norm = nn.BatchNorm2d(nb_channels, affine=False)
+        self.linear = nn.Linear(in_features=cond_channels, out_features=2 * nb_channels)
+        
+        
+    def forward(self, x, cond:torch.Tensor):
+        gamma_beta = self.linear(cond)
+        
+        #split
+        gamma, beta = torch.chunk(gamma_beta, chunks=2, dim=1)
+        
+        #reshape
+        gamma = gamma.reshape(x.shape[0], self.nb_channels, 1, 1)
+        beta = beta.reshape(x.shape[0], self.nb_channels, 1, 1)
+        
+        result = (1 + gamma) * self.norm(x) + beta
+        
+        return result
+    
+    
+    
+    
