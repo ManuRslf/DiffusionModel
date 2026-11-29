@@ -24,6 +24,10 @@ class Model(nn.Module):
         self.blocks = nn.ModuleList([ResidualBlock(nb_channels, cond_channels) for _ in range(num_blocks)])
         
         self.conv_out = nn.Conv2d(nb_channels, image_channels, kernel_size=3, padding=1)
+        
+        nn.init.zeros_(self.conv_out.weight)
+        nn.init.zeros_(self.conv_out.bias)
+
     
     def forward(self, noisy_input: torch.Tensor, c_noise: torch.Tensor) -> torch.Tensor:
         cond = self.noise_emb(c_noise) 
@@ -62,7 +66,12 @@ class ResidualBlock(nn.Module):
         
         self.norm2 = ConditionalBatchNorm2d(nb_channels, cond_channels)
         self.conv2 = nn.Conv2d(nb_channels, nb_channels, kernel_size=3, stride=1, padding=1)
-    
+        
+        # init the weight and biaises to 0
+        nn.init.zeros_(self.conv2.weight)
+        
+        nn.init.zeros_(self.conv2.bias)
+
     def forward(self, x: torch.Tensor, cond: torch.Tensor) -> torch.Tensor:
         y = self.conv1(F.relu(self.norm1(x, cond)))
         y = self.conv2(F.relu(self.norm2(y, cond)))
