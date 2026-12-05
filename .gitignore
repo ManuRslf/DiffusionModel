@@ -36,7 +36,7 @@ env/
 .ruff_cache/
 
 # Training artifacts
-checkpoints/
+checkpoints/*
 runs/
 wandb/
 lightning_logs/
@@ -46,6 +46,9 @@ lightning_logs/
 *.safetensors
 *.onnx
 *.log
+
+# Exception: trained model weights are pushed (small, weights only)
+!checkpoints/*.pt
 
 # Local editor and operating system files
 .vscode/
