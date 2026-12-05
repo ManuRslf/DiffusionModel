@@ -72,7 +72,7 @@ def main():
     torch.manual_seed(47)
     
     #load the model with the associated sigma_data
-    model, sigma_data = load_model(r"checkpoints/model.pt", device)
+    model, sigma_data = load_model(r"checkpoints/model_cond.pt", device)
     
     x = sample(model, sigma_data, n_images=64, steps=50, device=device) 
     
@@ -82,7 +82,7 @@ def main():
     
     Path(save_path).mkdir(parents=True, exist_ok=True)
     
-    save_filenamepath =  Path(save_path) / "baseline.png"
+    save_filenamepath =  Path(save_path) / "conditioned.png"
     save_grid(x,save_filenamepath)
     
     print(f"File succesfully saved at {save_filenamepath}.")
