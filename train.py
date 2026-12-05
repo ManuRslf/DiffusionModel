@@ -73,7 +73,7 @@ def main():
     NUM_BLOCKS = 8
     COND_CHANNEL = 128
     NUM_WORKERS = 2
-    CHECKPOINT_PATH = Path('checkpoints/model.pt')
+    CHECKPOINT_PATH = Path('checkpoints/model_cond.pt')
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print('Device:', device)
