@@ -68,9 +68,9 @@ def save_grid(x, path, nrow=8):
     image.save(path)
     
 def main():
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(47)
-    
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
     #load the model with the associated sigma_data
     model, sigma_data = load_model(r"checkpoints/model_cond.pt", device)
     
