@@ -6,3 +6,4 @@ pillow
 gdown
 ipykernel
 tqdm
+torchmetrics[image]
