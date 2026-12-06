@@ -5,6 +5,7 @@ from torch.utils.data import Subset, DataLoader
 from diffusion_model import Model as CondModel
 from model import Model as BaselineModel
 from sample import sample
+from torchmetrics.image.fid import FrechetInceptionDistance
 
 
 def load_model(path, device, model_class):
@@ -63,6 +64,17 @@ def fake_batches(model, sigma_data, n_images, steps, device, num_channels, shape
         yield x
         done += b
 
+def feed(fid, batches, real, device):
+    for x in batches:
+        fid.update(x, real)
+
+    result = fid.compute()
+    fid.reset()
+    return result
+
+
+
+
 def main():
     '''compute fid between the generated image and the real images'''
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -70,5 +82,6 @@ def main():
     blmodel, blsigma_data = load_model(r"checkpoints/model.pt", device, BaselineModel)
     condmodel, condsigma_data = load_model(r"checkpoints/model_cond.pt", device, CondModel)
 
+    fid = FrechetInceptionDistance(feature=2048, normalize=True, reset_real_features=False).to(device)
 
-    #load the dataset, we will use the testset of the fashionMNIST
+
