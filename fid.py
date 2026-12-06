@@ -1,0 +1,74 @@
+import torch
+from torchvision.datasets import CelebA, FashionMNIST
+import torchvision.transforms as T
+from torch.utils.data import Subset, DataLoader
+from diffusion_model import Model as CondModel
+from model import Model as BaselineModel
+from sample import sample
+
+
+def load_model(path, device, model_class):
+    checkpoints = torch.load(path, map_location=device, weights_only=True)
+    #init an empty model with the same config
+    model = model_class(**checkpoints['config'])
+    
+    #load the saved weuight from the previous training
+    model.load_state_dict(checkpoints['model'])
+    model.eval().to(device)
+    
+    #i need sigma data later
+    return model, checkpoints['sigma_data']
+
+def to_fid_input(x):
+    '''function that map images between 0 and 1 and then repeat gs image three time to have 3 channels'''
+    x = x.clamp(-1, 1).add(1).div(2)
+    if x.shape[1] == 1:
+        x = x.tile(1, 3, 1, 1)
+    return x
+
+
+
+def get_reference_set(dataset_name, root_dir):
+    # held-out split, never seen in training
+    # transforms must stay identical to the ones in data.py
+    match dataset_name:
+
+        case 'FashionMNIST':
+            t = T.Compose([T.ToTensor(), T.Pad(2), T.Normalize(mean=(0.5,), std=(0.5,))])
+            return FashionMNIST(root_dir, train=False, download=True, transform=t)
+
+        case 'CelebA':
+            t = T.Compose([T.ToTensor(), T.CenterCrop(178), T.Resize(128, antialias=True), T.Normalize(mean=(0.5,), std=(0.5,))])
+            return CelebA(root_dir, split='test', download=True, transform=t)
+
+        case other:
+            raise RuntimeError('Unknown dataset: ' + other)
+
+def real_batches(dataset, n, batch_size):
+    first_n = Subset(dataset, range(n))
+    dl = DataLoader(first_n, batch_size=batch_size, shuffle=False)
+
+    # each batch is (images, labels), keep only the images
+    for image, label in dl:
+        yield image
+
+
+def fake_batches(model, sigma_data, n_images, steps, device, num_channels, shape, batch_size):
+    # generate batch by batch so only batch_size images are on the GPU at once
+    done = 0
+    while done < n_images:
+        # the last batch can be smaller
+        b = min(batch_size, n_images - done)
+        x = sample(model, sigma_data, b, steps, device, num_channels, shape)
+        yield x
+        done += b
+
+def main():
+    '''compute fid between the generated image and the real images'''
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    blmodel, blsigma_data = load_model(r"checkpoints/model.pt", device, BaselineModel)
+    condmodel, condsigma_data = load_model(r"checkpoints/model_cond.pt", device, CondModel)
+
+
+    #load the dataset, we will use the testset of the fashionMNIST
