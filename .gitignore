@@ -40,7 +40,6 @@ checkpoints/*
 runs/
 wandb/
 lightning_logs/
-slurm_logs/
 *.pt
 *.pth
 *.ckpt

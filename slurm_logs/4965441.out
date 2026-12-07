@@ -1,0 +1,6 @@
+Downloading: "https://github.com/toshas/torch-fidelity/releases/download/v0.2.0/weights-inception-2015-12-05-6726825d.pth" to /home/users/r/rasolof2/.cache/torch/hub/checkpoints/weights-inception-2015-12-05-6726825d.pth
+  0%|          | 0.00/91.2M [00:00<?, ?B/s]  9%|▉         | 8.25M/91.2M [00:00<00:01, 86.3MB/s] 18%|█▊        | 16.5M/91.2M [00:00<00:00, 80.5MB/s] 28%|██▊       | 25.6M/91.2M [00:00<00:00, 87.0MB/s] 37%|███▋      | 34.0M/91.2M [00:00<00:00, 83.5MB/s] 48%|████▊     | 43.4M/91.2M [00:00<00:00, 88.5MB/s] 57%|█████▋    | 52.1M/91.2M [00:00<00:00, 89.4MB/s] 67%|██████▋   | 61.1M/91.2M [00:00<00:00, 90.5MB/s] 77%|███████▋  | 70.1M/91.2M [00:00<00:00, 86.9MB/s] 88%|████████▊ | 80.1M/91.2M [00:00<00:00, 87.2MB/s] 99%|█████████▉| 90.1M/91.2M [00:01<00:00, 89.9MB/s]100%|██████████| 91.2M/91.2M [00:01<00:00, 88.1MB/s]
+FID SCORE same test images (check, ~0): 1.057287590811029e-11
+FID SCORE real vs real floor: 2.376275062561035
+FID SCORE baseline: 85.75588989257812
+FID SCORE conditioned: 60.79115676879883

@@ -1,0 +1,24 @@
+Job 4960582 on gpu002.bamboo, started Sat Dec  5 03:29:47 PM CET 2026
+Running: train.py
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3090, 615.71.09, 24576 MiB
+torch 2.15.0+cu132 | cuda available: True
+Device: cuda
+  0%|          | 0.00/26.4M [00:00<?, ?B/s] 18%|█▊        | 4.65M/26.4M [00:00<00:00, 46.5MB/s] 62%|██████▏   | 16.4M/26.4M [00:00<00:00, 88.4MB/s]100%|██████████| 26.4M/26.4M [00:00<00:00, 92.6MB/s]
+  0%|          | 0.00/29.5k [00:00<?, ?B/s]100%|██████████| 29.5k/29.5k [00:00<00:00, 2.97MB/s]
+  0%|          | 0.00/4.42M [00:00<?, ?B/s]100%|██████████| 4.42M/4.42M [00:00<00:00, 44.7MB/s]
+  0%|          | 0.00/5.15k [00:00<?, ?B/s]100%|██████████| 5.15k/5.15k [00:00<00:00, 14.6MB/s]
+sigma_data: 0.6629611253738403
+Parameters: 856257
+  0%|          | 0/10 [00:00<?, ?it/s]Epoch 1/10: train loss = 0.2720, valid loss = 0.1892
+ 10%|█         | 1/10 [00:23<03:27, 23.03s/it]Epoch 2/10: train loss = 0.1806, valid loss = 0.1769
+ 20%|██        | 2/10 [00:45<03:00, 22.60s/it]Epoch 3/10: train loss = 0.1724, valid loss = 0.1718
+ 30%|███       | 3/10 [01:07<02:37, 22.54s/it]Epoch 4/10: train loss = 0.1684, valid loss = 0.1663
+ 40%|████      | 4/10 [01:30<02:15, 22.51s/it]Epoch 5/10: train loss = 0.1659, valid loss = 0.1667
+ 50%|█████     | 5/10 [01:52<01:52, 22.46s/it]Epoch 6/10: train loss = 0.1631, valid loss = 0.1626
+ 60%|██████    | 6/10 [02:15<01:29, 22.44s/it]Epoch 7/10: train loss = 0.1614, valid loss = 0.1617
+ 70%|███████   | 7/10 [02:37<01:07, 22.47s/it]Epoch 8/10: train loss = 0.1612, valid loss = 0.1589
+ 80%|████████  | 8/10 [03:00<00:45, 22.51s/it]Epoch 9/10: train loss = 0.1598, valid loss = 0.1622
+ 90%|█████████ | 9/10 [03:22<00:22, 22.54s/it]Epoch 10/10: train loss = 0.1582, valid loss = 0.1583
+100%|██████████| 10/10 [03:45<00:00, 22.55s/it]100%|██████████| 10/10 [03:45<00:00, 22.53s/it]
+Finished Sat Dec  5 03:33:52 PM CET 2026
