@@ -29,18 +29,19 @@ def to_fid_input(x):
 
 
 
-def get_reference_set(dataset_name, root_dir):
-    # held-out split, never seen in training
+def get_reference_set(dataset_name, root_dir, train=False):
+    # default: held-out test split, never seen in training
+    # train=True: training images, used for the real vs real floor
     # transforms must stay identical to the ones in data.py
     match dataset_name:
 
         case 'FashionMNIST':
             t = T.Compose([T.ToTensor(), T.Pad(2), T.Normalize(mean=(0.5,), std=(0.5,))])
-            return FashionMNIST(root_dir, train=False, download=True, transform=t)
+            return FashionMNIST(root_dir, train=train, download=True, transform=t)
 
         case 'CelebA':
             t = T.Compose([T.ToTensor(), T.CenterCrop(178), T.Resize(128, antialias=True), T.Normalize(mean=(0.5,), std=(0.5,))])
-            return CelebA(root_dir, split='test', download=True, transform=t)
+            return CelebA(root_dir, split='train' if train else 'test', download=True, transform=t)
 
         case other:
             raise RuntimeError('Unknown dataset: ' + other)
@@ -66,11 +67,8 @@ def fake_batches(model, sigma_data, n_images, steps, device, num_channels, shape
 
 def feed(fid, batches, real, device):
     for x in batches:
-        fid.update(x, real)
-
-    result = fid.compute()
-    fid.reset()
-    return result
+        x = x.to(device)
+        fid.update(to_fid_input(x), real)
 
 
 
@@ -79,9 +77,44 @@ def main():
     '''compute fid between the generated image and the real images'''
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+    N = 10000
+    BATCH_SIZE = 64
+    STEP = 50
+    SEED = 47
     blmodel, blsigma_data = load_model(r"checkpoints/model.pt", device, BaselineModel)
     condmodel, condsigma_data = load_model(r"checkpoints/model_cond.pt", device, CondModel)
 
     fid = FrechetInceptionDistance(feature=2048, normalize=True, reset_real_features=False).to(device)
 
+    ds = get_reference_set("FashionMNIST", root_dir='data')
 
+    C, H, W = ds[0][0].shape
+
+    # reference: test images on the real side, fed once
+    feed(fid, real_batches(ds, N, BATCH_SIZE), True, device)
+
+    # check: the same test images as fake, should be ~0
+    feed(fid, real_batches(ds, N, BATCH_SIZE), False, device)
+    print(f"FID SCORE same test images (check, ~0): {fid.compute()}")
+    fid.reset()
+
+    # floor: other real images (train split), best score possible at this N
+    train_ds = get_reference_set("FashionMNIST", root_dir='data', train=True)
+    feed(fid, real_batches(train_ds, N, BATCH_SIZE), False, device)
+    print(f"FID SCORE real vs real floor: {fid.compute()}")
+    fid.reset()
+
+    # same seed for both models so they start from the same noise
+    torch.manual_seed(SEED)
+    feed(fid, fake_batches(blmodel, blsigma_data, N, STEP, device, C, (H, W), BATCH_SIZE), False, device)
+    print(f"FID SCORE baseline: {fid.compute()}")
+    fid.reset()
+
+    torch.manual_seed(SEED)
+    feed(fid, fake_batches(condmodel, condsigma_data, N, STEP, device, C, (H, W), BATCH_SIZE), False, device)
+    print(f"FID SCORE conditioned: {fid.compute()}")
+    fid.reset()
+
+
+if __name__ == '__main__':
+    main()
