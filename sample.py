@@ -3,6 +3,7 @@ from PIL import Image
 from torchvision.utils import make_grid
 
 from diffusion_model import Model
+from model import Model as BaselineModel
 from helpers import denoise
 import matplotlib.pyplot as plt
 from pathlib import Path
@@ -21,10 +22,10 @@ def build_sigma_schedule(steps, rho=7, sigma_min=2e-3, sigma_max=80, show=False)
     
     return sigmas
 
-def load_model(path, device):
+def load_model(path, device, model_class=Model):
     checkpoints = torch.load(path, map_location=device, weights_only=True)
     #init an empty model with the same config
-    model = Model(**checkpoints['config'])
+    model = model_class(**checkpoints['config'])
     
     #load the saved weuight from the previous training
     model.load_state_dict(checkpoints['model'])
@@ -66,25 +67,53 @@ def save_grid(x, path, nrow=8):
     # PIL wants [H, W, C] as a numpy array on the CPU
     image = Image.fromarray(grid.permute(1, 2, 0).cpu().numpy())
     image.save(path)
-    
+
+
+def save_comparison(images, titles, path, nrow=8):
+    # one panel per model, side by side, each sample drawn big (about 180 px instead of 32 px)
+    fig, axes = plt.subplots(1, len(images), figsize=(10 * len(images), 10.6))
+
+    for ax, x, title in zip(axes, images, titles):
+        x = x.clamp(-1, 1).add(1).div(2)
+        # white padding so the samples are clearly separated
+        grid = make_grid(x, nrow=nrow, padding=2, pad_value=1)
+        # nearest keeps the pixels sharp when the 32x32 images are scaled up
+        ax.imshow(grid.permute(1, 2, 0).cpu().numpy(), interpolation='nearest')
+        ax.set_title(title, fontsize=28)
+        ax.axis('off')
+
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
 def main():
-    torch.manual_seed(47)
+    SEED = 47
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    #load the model with the associated sigma_data
-    model, sigma_data = load_model(r"checkpoints/model_cond.pt", device)
-    
-    x = sample(model, sigma_data, n_images=64, steps=50, device=device) 
-    
-    
+    models = [
+        ("Baseline (no noise conditioning)", r"checkpoints/model.pt", BaselineModel),
+        ("Conditioned (conditional batch norm)", r"checkpoints/model_cond.pt", Model),
+    ]
+
+    images, titles = [], []
+    for title, path, model_class in models:
+        #load the model with the associated sigma_data
+        model, sigma_data = load_model(path, device, model_class)
+
+        # same seed for both models so they start from the same noise
+        torch.manual_seed(SEED)
+        images.append(sample(model, sigma_data, n_images=64, steps=50, device=device))
+        titles.append(title)
+
     #let's create the folder for the grid, visualization
     save_path = 'samples'
-    
+
     Path(save_path).mkdir(parents=True, exist_ok=True)
-    
-    save_filenamepath =  Path(save_path) / "conditioned.png"
-    save_grid(x,save_filenamepath)
-    
+
+    save_filenamepath = Path(save_path) / "comparison.png"
+    save_comparison(images, titles, save_filenamepath)
+
     print(f"File succesfully saved at {save_filenamepath}.")
     
     
