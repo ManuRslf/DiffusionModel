@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: mkdir -p slurm_logs && sbatch job_script.sh
+# Usage: mkdir -p slurm_logs && sbatch job_script.sh [script.py]   (default: train.py)
 #SBATCH --partition=shared-gpu
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
@@ -8,4 +8,4 @@
 
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate deepl
-python -u train.py
+python -u "${1:-train.py}"
