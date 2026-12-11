@@ -68,12 +68,12 @@ def evaluate(model, loader, sigma_data, device):
 def main():
     BATCH_SIZE = 128
     LR = 1e-3
-    NUM_EPOCH = 10
+    NUM_EPOCH = 50
     NB_CHANNEL = 64
     NUM_BLOCKS = 8
     COND_CHANNEL = 128
     NUM_WORKERS = 2
-    CHECKPOINT_PATH = Path('checkpoints/model_cond.pt')
+    CHECKPOINT_PATH = Path('checkpoints/model_cond_50.pt')
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print('Device:', device)
