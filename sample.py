@@ -57,6 +57,34 @@ def sample(model, sigma_data, n_images, steps, device, num_channels=1, shape=(32
     return x
 
 
+@torch.no_grad()
+def sample_with_history(model, sigma_data, n_images, steps, device, keep, num_channels=1, shape=(32, 32)):
+        # schedule on the same device as the images
+    sigmas = build_sigma_schedule(steps).to(device)
+
+    # start from pure noise, created once before the loop
+    x = torch.randn(n_images, num_channels, shape[0], shape[1], device=device) * sigmas[0]
+
+    history = []
+
+    for i in range(len(sigmas)):
+        # denoise wants sigma as [B, 1, 1, 1]
+        sigma = sigmas[i].expand(n_images, 1, 1, 1)
+        # next noise level, 0 at the last step
+        sigma_next = sigmas[i + 1] if i < len(sigmas) - 1 else 0
+
+        D = denoise(model, x, sigma, sigma_data)
+
+        if i in keep:
+            history.append((sigmas[i], x, D))
+
+        d = (x - D) / sigma
+
+        # Euler step: x keeps its value from one loop to the next
+        x = x + d * (sigma_next - sigma)
+
+    return x, history
+
 def save_grid(x, path, nrow=8):
     # [-1, 1] -> [0, 1] -> [0, 255], clamp only here for display
     x = x.clamp(-1, 1).add(1).div(2).mul(255).byte()
