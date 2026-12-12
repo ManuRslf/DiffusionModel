@@ -83,6 +83,7 @@ def main():
     SEED = 47
     blmodel, blsigma_data = load_model(r"checkpoints/model.pt", device, BaselineModel)
     condmodel, condsigma_data = load_model(r"checkpoints/model_cond.pt", device, CondModel)
+    condmodel_50, condsigma_data_50 = load_model(r"checkpoints/model_cond_50.pt",device, CondModel)
 
     fid = FrechetInceptionDistance(feature=2048, normalize=True, reset_real_features=False).to(device)
 
@@ -115,6 +116,10 @@ def main():
     print(f"FID SCORE conditioned: {fid.compute()}")
     fid.reset()
 
+    torch.manual_seed(SEED)
+    feed(fid, fake_batches(condmodel_50, condsigma_data_50, N, STEP, device, C, (H, W), BATCH_SIZE), False, device)
+    print(f"FID SCORE conditioned trained with 50 epochs: {fid.compute()}")
+    fid.reset()
 
 if __name__ == '__main__':
     main()
