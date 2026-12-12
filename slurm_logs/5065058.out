@@ -1,0 +1,6 @@
+FID SCORE same test images (check, ~0): 2.9558577807620168e-12
+FID SCORE real vs real floor: 2.3769009113311768
+FID SCORE baseline: 85.40606689453125
+FID SCORE conditioned: 60.922611236572266
+FID SCORE conditioned trained with 50 epochs: 40.490684509277344
+FID SCORE unetmodel trained with 50 epochs: 7.856176853179932
