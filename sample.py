@@ -4,6 +4,7 @@ from torchvision.utils import make_grid
 
 from diffusion_model import Model
 from model import Model as BaselineModel
+from UNetmodel import UNet
 from helpers import denoise
 import matplotlib.pyplot as plt
 from pathlib import Path
@@ -122,6 +123,8 @@ def main():
     models = [
         ("Baseline (no noise conditioning)", r"checkpoints/model.pt", BaselineModel),
         ("Conditioned (conditional batch norm)", r"checkpoints/model_cond.pt", Model),
+        ('Conditioned with 50 epochs', r"checkpoints/model_cond_50.pt", Model),
+        ('UNet with 50 epochs', r"checkpoints/Unetmodel_cond_50.pt", UNet)
     ]
 
     images, titles = [], []
