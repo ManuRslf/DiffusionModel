@@ -2,7 +2,7 @@ import torch
 import torch.nn.functional as F 
 
 from data import load_dataset_and_make_dataloaders
-from diffusion_model import Model 
+from UNetmodel import UNet 
 from helpers import sample_sigma, c_in, c_out, c_skip, c_noise
 import statistics
 from pathlib import Path
@@ -70,10 +70,10 @@ def main():
     LR = 1e-3
     NUM_EPOCH = 50
     NB_CHANNEL = 64
-    NUM_BLOCKS = 8
+    NUM_BLOCKS = 2
     COND_CHANNEL = 128
     NUM_WORKERS = 2
-    CHECKPOINT_PATH = Path('checkpoints/model_cond_50.pt')
+    CHECKPOINT_PATH = Path('checkpoints/Unetmodel_cond_50.pt')
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print('Device:', device)
@@ -93,7 +93,7 @@ def main():
         num_blocks=NUM_BLOCKS,
         cond_channels=COND_CHANNEL,
     )
-    model = Model(**config).to(device)  # move to device before making the optimizer
+    model = UNet(**config).to(device)  # move to device before making the optimizer
     optimizer = torch.optim.Adam(model.parameters(), lr=LR)
     print('Parameters:', sum(p.numel() for p in model.parameters()))
 
