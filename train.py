@@ -43,6 +43,8 @@ def train_one_epoch(model, loader, optimizer, sigma_data, device):
         assert torch.isfinite(loss).item()
         
         loss.backward()
+        #useful for the unet
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         optimizer.step()
 
         losses.append(loss.item())
@@ -94,24 +96,33 @@ def main():
         cond_channels=COND_CHANNEL,
     )
     model = UNet(**config).to(device)  # move to device before making the optimizer
+    
     optimizer = torch.optim.Adam(model.parameters(), lr=LR)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=NUM_EPOCH)
+
+    
     print('Parameters:', sum(p.numel() for p in model.parameters()))
 
     # training
     CHECKPOINT_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    best_loss = float('inf')
 
     for epoch in tqdm(range(NUM_EPOCH)):
         train_loss = train_one_epoch(model, dl.train, optimizer, sigma_data, device)
         valid_loss = evaluate(model, dl.valid, sigma_data, device)
         print(f'Epoch {epoch + 1}/{NUM_EPOCH}: train loss = {train_loss:.4f}, valid loss = {valid_loss:.4f}')
 
-        # save every epoch, with what sampling needs to rebuild the model
-        torch.save({
-            'model': model.state_dict(),
-            'config': config,
-            'sigma_data': sigma_data,
-            'epoch': epoch + 1,
-        }, CHECKPOINT_PATH)
+        if valid_loss < best_loss:
+            # save every epoch, with what sampling needs to rebuild the model
+            torch.save({
+                'model': model.state_dict(),
+                'config': config,
+                'sigma_data': sigma_data,
+                'epoch': epoch + 1,
+            }, CHECKPOINT_PATH)
+            best_loss = valid_loss
+        scheduler.step()
 
 
 if __name__ == '__main__':
