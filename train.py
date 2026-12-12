@@ -114,7 +114,6 @@ def main():
         print(f'Epoch {epoch + 1}/{NUM_EPOCH}: train loss = {train_loss:.4f}, valid loss = {valid_loss:.4f}')
 
         if valid_loss < best_loss:
-            # save every epoch, with what sampling needs to rebuild the model
             torch.save({
                 'model': model.state_dict(),
                 'config': config,
