@@ -41,7 +41,7 @@ def get_reference_set(dataset_name, root_dir, train=False):
             return FashionMNIST(root_dir, train=train, download=True, transform=t)
 
         case 'CelebA':
-            t = T.Compose([T.ToTensor(), T.CenterCrop(178), T.Resize(128, antialias=True), T.Normalize(mean=(0.5,), std=(0.5,))])
+            t = T.Compose([T.ToTensor(), T.CenterCrop(178), T.Resize(64, antialias=True), T.Normalize(mean=(0.5,), std=(0.5,))])
             return CelebA(root_dir, split='train' if train else 'test', download=True, transform=t)
 
         case other:

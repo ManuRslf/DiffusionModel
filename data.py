@@ -34,7 +34,7 @@ def load_dataset(dataset_name='FashionMNIST', root_dir='data') -> Tuple[Dataset,
             num_classes = 10
         
         case 'CelebA':
-            t = T.Compose([T.ToTensor(), T.CenterCrop(178), T.Resize(128, antialias=True), T.Normalize(mean=(0.5,), std=(0.5,))])
+            t = T.Compose([T.ToTensor(), T.CenterCrop(178), T.Resize(64, antialias=True), T.Normalize(mean=(0.5,), std=(0.5,))])
             train_dataset = CelebA(root_dir, download=True, transform=t)
             train_dataset, valid_dataset = random_split(train_dataset, [150000, 12770])
             num_classes = None

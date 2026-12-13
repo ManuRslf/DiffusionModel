@@ -70,19 +70,19 @@ def evaluate(model, loader, sigma_data, device):
 def main():
     BATCH_SIZE = 128
     LR = 1e-3
-    NUM_EPOCH = 50
+    NUM_EPOCH = 1
     NB_CHANNEL = 64
     NUM_BLOCKS = 2
     COND_CHANNEL = 128
-    NUM_WORKERS = 2
-    CHECKPOINT_PATH = Path('checkpoints/Unetmodel_cond_50.pt')
-
+    NUM_WORKERS = 4
+    CHECKPOINT_PATH = Path('checkpoints/Unetmodel_celeba.pt')
+    DATASET_NAME = 'CelebA'
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print('Device:', device)
 
     # data
     dl, info = load_dataset_and_make_dataloaders(
-        dataset_name='FashionMNIST', root_dir='data',
+        dataset_name=DATASET_NAME, root_dir='data',
         batch_size=BATCH_SIZE, num_workers=NUM_WORKERS, pin_memory=(device.type == 'cuda'),
     )
     sigma_data = info.sigma_data.item()  # tensor to float
