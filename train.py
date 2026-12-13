@@ -70,7 +70,7 @@ def evaluate(model, loader, sigma_data, device):
 def main():
     BATCH_SIZE = 128
     LR = 1e-3
-    NUM_EPOCH = 1
+    NUM_EPOCH = 50
     NB_CHANNEL = 64
     NUM_BLOCKS = 2
     COND_CHANNEL = 128
