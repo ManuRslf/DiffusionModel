@@ -1,0 +1,5 @@
+BLOCKED list_attr_celeba.txt FileURLRetrievalError
+BLOCKED identity_CelebA.txt FileURLRetrievalError
+BLOCKED list_bbox_celeba.txt FileURLRetrievalError
+BLOCKED list_landmarks_align_celeba.txt FileURLRetrievalError
+BLOCKED list_eval_partition.txt FileURLRetrievalError

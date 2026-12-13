@@ -1,0 +1,39 @@
+-rw-r--r-- 1 rasolof2 hpc_users 1443490838 Dec 13 13:45 data/celeba_download/img_align_celeba.zip
+data/celeba_download/img_align_celeba.zip: OK
+Traceback (most recent call last):
+  File "/home/users/r/rasolof2/miniconda3/envs/deepl/lib/python3.11/site-packages/gdown/download.py", line 492, in _get_download_response
+    url = get_url_from_gdrive_confirmation(contents)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/r/rasolof2/miniconda3/envs/deepl/lib/python3.11/site-packages/gdown/download.py", line 85, in get_url_from_gdrive_confirmation
+    raise FileURLRetrievalError(error)
+gdown.exceptions.FileURLRetrievalError: Too many users have viewed or downloaded this file recently. Please try accessing the file again later. If the file you are trying to access is particularly large or is shared with many people, it may take up to 24 hours to be able to view or download the file. If you still can't access a file after 24 hours, contact your domain administrator.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/home/users/r/rasolof2/miniconda3/envs/deepl/lib/python3.11/site-packages/torchvision/datasets/celeba.py", line 96, in __init__
+    self.download()
+  File "/home/users/r/rasolof2/miniconda3/envs/deepl/lib/python3.11/site-packages/torchvision/datasets/celeba.py", line 171, in download
+    download_file_from_google_drive(file_id, os.path.join(self.root, self.base_folder), filename, md5)
+  File "/home/users/r/rasolof2/miniconda3/envs/deepl/lib/python3.11/site-packages/torchvision/datasets/utils.py", line 203, in download_file_from_google_drive
+    gdown.download(id=file_id, output=fpath, quiet=False, user_agent=USER_AGENT)
+  File "/home/users/r/rasolof2/miniconda3/envs/deepl/lib/python3.11/site-packages/gdown/download.py", line 876, in download
+    res, url = _get_download_response(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/r/rasolof2/miniconda3/envs/deepl/lib/python3.11/site-packages/gdown/download.py", line 503, in _get_download_response
+    raise FileURLRetrievalError(message)
+gdown.exceptions.FileURLRetrievalError: Failed to retrieve file url:
+
+	Too many users have viewed or downloaded this file recently. Please
+	try accessing the file again later. If the file you are trying to
+	access is particularly large or is shared with many people, it may
+	take up to 24 hours to be able to view or download the file. If you
+	still can't access a file after 24 hours, contact your domain
+	administrator.
+
+You may still be able to access the file from the browser:
+
+	https://drive.google.com/uc?id=0B7EVK8r0v71pblRyaVFSWGxPY0U
+
+but Gdown can't. Please check connections and permissions.

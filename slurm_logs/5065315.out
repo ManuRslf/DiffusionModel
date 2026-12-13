@@ -1,0 +1,8 @@
+list_attr_celeba.txt: OK
+identity_CelebA.txt: OK
+list_bbox_celeba.txt: OK
+list_landmarks_align_celeba.txt: OK
+list_eval_partition.txt: OK
+CelebA train images: 162770
+first image: (178, 218)
+jpg files: 202599 (expected 202599)
