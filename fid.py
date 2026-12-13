@@ -128,5 +128,43 @@ def main():
     print(f"FID SCORE unetmodel trained with 50 epochs: {fid.compute()}")
     fid.reset()
 
+def main_celeba():
+    '''compute fid between the generated image and the real images'''
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    N = 10000
+    BATCH_SIZE = 64
+    STEP = 50
+    SEED = 47
+
+    unet, unetsigma_data = load_model(r"checkpoints/Unetmodel_celeba.pt", device, UNet)
+
+    fid = FrechetInceptionDistance(feature=2048, normalize=True, reset_real_features=False).to(device)
+
+    ds = get_reference_set("CelebA", root_dir='data')
+
+    C, H, W = ds[0][0].shape
+
+    # reference: test images on the real side, fed once
+    feed(fid, real_batches(ds, N, BATCH_SIZE), True, device)
+
+    # check: the same test images as fake, should be ~0
+    feed(fid, real_batches(ds, N, BATCH_SIZE), False, device)
+    print(f"FID SCORE same test images (check, ~0): {fid.compute()}")
+    fid.reset()
+
+    # floor: other real images (train split), best score possible at this N
+    train_ds = get_reference_set("CelebA", root_dir='data', train=True)
+    feed(fid, real_batches(train_ds, N, BATCH_SIZE), False, device)
+    print(f"FID SCORE real vs real floor: {fid.compute()}")
+    fid.reset()
+
+    # same seed for both models so they start from the same noise
+    torch.manual_seed(SEED)
+    feed(fid, fake_batches(unet, unetsigma_data, N, STEP, device, C, (H, W), BATCH_SIZE), False, device)
+    print(f"FID SCORE UNet: {fid.compute()}")
+    fid.reset()
+
+
 if __name__ == '__main__':
-    main()
+    main_celeba()

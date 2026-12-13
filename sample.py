@@ -153,7 +153,7 @@ def main_celeba():
 
     model, sigma_data = load_model(r"checkpoints/Unetmodel_celeba.pt", device, UNet)
 
-    torch.manual_seed(47)
+    torch.manual_seed(SEED)
     x = sample(model, sigma_data, n_images=64, steps=50, device=device, num_channels=3, shape=(64, 64))
 
     #let's create the folder for the grid, visualization
