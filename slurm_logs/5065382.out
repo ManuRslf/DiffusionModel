@@ -1,0 +1,3 @@
+FID SCORE same test images (check, ~0): -7.474909580196254e-12
+FID SCORE real vs real floor: 3.017918348312378
+FID SCORE UNet: 21.350811004638672
