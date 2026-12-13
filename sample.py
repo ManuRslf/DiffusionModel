@@ -146,10 +146,29 @@ def main():
     save_comparison(images, titles, save_filenamepath)
 
     print(f"File succesfully saved at {save_filenamepath}.")
+
+def main_celeba():
+    SEED = 47
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    model, sigma_data = load_model(r"checkpoints/Unetmodel_celeba.pt", device, UNet)
+
+    torch.manual_seed(47)
+    x = sample(model, sigma_data, n_images=64, steps=50, device=device, num_channels=3, shape=(64, 64))
+
+    #let's create the folder for the grid, visualization
+    save_path = 'samples_celeba'
+
+    Path(save_path).mkdir(parents=True, exist_ok=True)
+
+    save_filenamepath = Path(save_path) / "sample_unet_celeba.png"
+    save_grid(x, save_filenamepath)
+
+    print(f"File succesfully saved at {save_filenamepath}.")
     
     
     
     
 if __name__ == '__main__':
-    main()
+    main_celeba()
     #build_sigma_schedule(50, show=True)
