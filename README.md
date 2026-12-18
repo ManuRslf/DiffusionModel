@@ -57,17 +57,11 @@ $D$ is the guess of the clean image. The four coefficients come from the paper a
 
 *Each row is one image, and the noise decreases from left to right. Left: the noisy image. Right: the guess of the U-Net. The shape comes first, the details come last.*
 
-**U-Net.** The image is made smaller, then bigger again. The skip connections bring back the details. Every residual block also receives the noise level, through a conditional batch norm. Each box shows channels x height x width on FashionMNIST, where the input and the output are 1 x 32 x 32.
+**U-Net.** The image is made smaller, then bigger again. The skip connections bring back the details. Every residual block also receives the noise level, through a conditional batch norm.
 
-```mermaid
-flowchart LR
-    A["2 blocks<br/>64 x 32 x 32"] --> B["2 blocks<br/>128 x 16 x 16"]
-    B --> C["2 blocks<br/>256 x 8 x 8"]
-    C --> D["2 blocks<br/>128 x 16 x 16"]
-    D --> E["2 blocks<br/>64 x 32 x 32"]
-    A -. skip .-> E
-    B -. skip .-> D
-```
+![U-Net diagram](assets/unet.png)
+
+*Each box shows channels x height x width, on FashionMNIST.*
 
 ## Run it
 
@@ -108,7 +102,8 @@ The trained weights are in `checkpoints/`, so you can generate images without tr
 | [`notebook.ipynb`](notebook.ipynb) | Small tests made during the project |
 | [`job_script.sh`](job_script.sh) | Runs a script on the cluster (Slurm) |
 | `checkpoints/` | Weights of the trained models |
-| `samples/`, `samples_celeba/`, `assets/` | Generated images |
+| `samples/`, `samples_celeba/` | Generated images |
+| `assets/` | Pictures used in this README |
 | `slurm_logs/` | Logs of the runs on the cluster |
 
 ## Credits
