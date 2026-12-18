@@ -57,16 +57,14 @@ $D$ is the guess of the clean image. The four coefficients come from the paper a
 
 *Each row is one image, and the noise decreases from left to right. Left: the noisy image. Right: the guess of the U-Net. The shape comes first, the details come last.*
 
-**U-Net.** The image is made smaller, then bigger again. The skip connections bring back the details. Every residual block also receives the noise level, through a conditional batch norm.
+**U-Net.** The image is made smaller, then bigger again. The skip connections bring back the details. Every residual block also receives the noise level, through a conditional batch norm. Each box shows channels x height x width on FashionMNIST, where the input and the output are 1 x 32 x 32.
 
 ```mermaid
 flowchart LR
-    X["noisy image<br/>1 x 32 x 32"] --> A["2 blocks<br/>64 x 32 x 32"]
-    A --> B["2 blocks<br/>128 x 16 x 16"]
+    A["2 blocks<br/>64 x 32 x 32"] --> B["2 blocks<br/>128 x 16 x 16"]
     B --> C["2 blocks<br/>256 x 8 x 8"]
     C --> D["2 blocks<br/>128 x 16 x 16"]
     D --> E["2 blocks<br/>64 x 32 x 32"]
-    E --> Y["output<br/>1 x 32 x 32"]
     A -. skip .-> E
     B -. skip .-> D
 ```
